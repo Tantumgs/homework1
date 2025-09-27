@@ -1,0 +1,150 @@
+import java.util.ArrayList;
+import java.util.Random;
+import java.util.Scanner;
+
+class Hero {
+    String name;
+    int coins;
+    int energy;
+    ArrayList<String> inventory;
+
+    public Hero(String name) {
+        this.name = name;
+        this.coins = 0;
+        this.energy = 20;
+        this.inventory = new ArrayList<>();
+    }
+
+    public void printStatus() {
+        System.out.printf("Name: %s | Coins: %d | Energy: %d%n", name, coins, energy);
+        System.out.println("Inventory: " + inventory);
+    }
+
+    public void addItem(String item) {
+        inventory.add(item);
+    }
+
+    public boolean hasItem(String item) {
+        return inventory.contains(item);
+    }
+
+    public void run() {
+        Random random = new Random();
+        int energyUsed = random.nextInt(3) + 1; // Random energy from 1 to 3
+        energy -= energyUsed;
+        coins += 5; // Example coins earned
+        System.out.printf("%s ran and used %d energy. Coins earned: 5%n", name, energyUsed);
+    }
+
+    public void work() {
+        coins += 10;
+        energy -= 2;
+        System.out.printf("%s worked hard: +10 coins, -2 energy%n", name);
+    }
+
+    public void rest() {
+        energy += 5;
+        if (energy > 20) {
+            energy = 20; // Max energy
+        }
+        System.out.printf("%s rested and gained energy. Current energy: %d%n", name, energy);
+    }
+
+    public void buy(String item, int price) {
+        if (coins >= price) {
+            coins -= price;
+            addItem(item);
+            System.out.printf("%s bought %s for %d coins.%n", name, item, price);
+        } else {
+            System.out.println("Not enough coins to buy " + item);
+        }
+    }
+}
+
+class Shop {
+    String[] items = {"Bread", "Potion", "Sword"};
+    int[] prices = {5, 12, 50};
+
+    public void printCatalog() {
+        System.out.printf("%-10s | %5s%n", "Item", "Price");
+        System.out.println("-----------------------");
+        for (int i = 0; i < items.length; i++) {
+            System.out.printf("%-10s | %5d%n", items[i], prices[i]);
+        }
+    }
+
+    public void sell(Hero hero, int itemIndex) {
+        if (itemIndex >= 0 && itemIndex < items.length) {
+            hero.buy(items[itemIndex], prices[itemIndex]);
+        }
+    }
+}
+
+public class HeroQuest {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        Hero hero = new Hero("Alex");
+        Shop shop = new Shop();
+
+        // Exercise 1: Budget Planning
+        System.out.printf("Hero: %s, Coins: %d%n", hero.name, hero.coins);
+        System.out.printf("%-10s | %5s | %3s%n", "Item", "Price", "Can Buy");
+        System.out.println("-----------+-------+---------");
+        for (int i = 0; i < shop.items.length; i++) {
+            int canBuy = hero.coins / shop.prices[i];
+            System.out.printf("%-10s | %5d | %3d%n", shop.items[i], shop.prices[i], canBuy);
+        }
+
+        // Exercise 3: Savings Plan
+        int target = 50;
+        int monthlyEarnings = 7;
+        int bonus = 10;
+        int totalCoins = 0;
+        int months = 0;
+
+        System.out.printf("%-6s | %s%n", "Month", "Coins total");
+        System.out.println("------+------------");
+        while (totalCoins < target) {
+            months++;
+            totalCoins += monthlyEarnings;
+            if (months % 4 == 0) {
+                totalCoins += bonus;
+            }
+            System.out.printf("%-6d | %d%n", months, totalCoins);
+        }
+        System.out.printf("Months required to buy the sword: %d%n", months);
+
+        // Exercise 9: Hero’s Quest
+        while (hero.coins < 50 || hero.inventory.size() < 2) {
+            System.out.println("=== Hero Status ===");
+            hero.printStatus();
+            shop.printCatalog();
+            System.out.println("Choose action: 1=Run 2=Work 3=Rest 4=Buy 5=Inventory");
+
+            int action = scanner.nextInt();
+            switch (action) {
+                case 1:
+                    hero.run();
+                    break;
+                case 2:
+                    hero.work();
+                    break;
+                case 3:
+                    hero.rest();
+                    break;
+                case 4:
+                    System.out.println("Enter item index to buy:");
+                    int index = scanner.nextInt();
+                    shop.sell(hero, index);
+                    break;
+                case 5:
+                    hero.printStatus();
+                    break;
+                default:
+                    System.out.println("Invalid action.");
+            }
+        }
+
+        System.out.println("Congratulations! You've bought the Sword of Victory!");
+    }
+}
